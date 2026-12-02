@@ -1,0 +1,18 @@
+[Unit]
+Description=WonBot - painel de status das tarefas do Hermes
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/wonbot/backend
+Environment=WONBOT_CIDADE=Vitória, ES
+Environment=WONBOT_LAT=-20.3155
+Environment=WONBOT_LON=-40.3128
+ExecStart=/opt/wonbot/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 8090
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

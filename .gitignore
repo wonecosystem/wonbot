@@ -1,0 +1,17 @@
+# ambiente
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# dados locais — nunca versionar
+*.db
+*.db-journal
+*.sqlite3
+auth.json
+TOKEN.txt
+falas/*.mp3
+
+# lixo de sistema
+.DS_Store
+*.log

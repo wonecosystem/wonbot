@@ -1,0 +1,7 @@
+# Trecho para colar em ~/.hermes/config.yaml
+hooks:
+  outbound:
+    - name: wonbot
+      url: http://127.0.0.1:8090/hook
+      events: [pre_llm_call, post_llm_call, post_tool_call, on_session_end]
+      timeout: 5
