@@ -248,6 +248,7 @@
         <button class="tam-btn" data-tam="1.35" title="Grande">G</button>
         <button class="tam-btn" data-tam="1.8" title="Muito grande">GG</button>
       </span>
+      <button class="ghost" id="btn-avisos" style="display:none">🔔 Avisar</button>
       <button class="ghost" id="btn-instalar" style="display:none">📲 Instalar app</button>
       <button class="ghost" id="btn-voz">🔊 Ativar voz</button>
     </div>
@@ -318,7 +319,61 @@
     return vozes.find(v => /pt[-_]BR/i.test(v.lang)) || vozes.find(v => /^pt/i.test(v.lang)) || null;
   }
 
+  /* ---------------- notificações ---------------- */
+  const btnAvisos = el("btn-avisos");
+
+  function suportaAviso() {
+    return "Notification" in window && "serviceWorker" in navigator;
+  }
+
+  function desenharBotaoAvisos() {
+    if (!suportaAviso()) { btnAvisos.style.display = "none"; return; }
+    btnAvisos.style.display = "";
+    if (Notification.permission === "granted") {
+      btnAvisos.textContent = "🔔 Avisos ligados";
+      btnAvisos.disabled = true;
+      btnAvisos.style.opacity = ".6";
+      btnAvisos.style.cursor = "default";
+    } else if (Notification.permission === "denied") {
+      btnAvisos.textContent = "🔕 Avisos bloqueados";
+      btnAvisos.disabled = true;
+      btnAvisos.style.opacity = ".6";
+    } else {
+      btnAvisos.textContent = "🔔 Avisar";
+    }
+  }
+
+  btnAvisos.addEventListener("click", async () => {
+    try {
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        mostrarBalao("Avisos ligados. Quando a tarefa acabar e a aba estiver fora de vista, eu aviso.");
+      }
+    } catch (e) {}
+    desenharBotaoAvisos();
+  });
+
+  // só incomoda quando a tela não está à vista
+  async function avisar(titulo, corpo) {
+    if (!suportaAviso() || Notification.permission !== "granted") return;
+    if (document.visibilityState === "visible") return;
+    const opcoes = {
+      body: corpo || "",
+      icon: "/static/icon-192.png",
+      badge: "/static/icon-192.png",
+      tag: "wonbot-tarefa",   // substitui o aviso anterior em vez de empilhar
+      silent: false,
+    };
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.showNotification(titulo, opcoes);
+      else new Notification(titulo, opcoes);
+    } catch (e) { /* permissão revogada no meio do caminho */ }
+  }
+
   function falar(texto) {
+    // a notificação vai junto com a fala, mesmo com a voz desligada
+    if (texto) avisar("WonBot", texto);
     if (!vozAtiva || !texto) return;
     filaFalas.push(texto);
     if (!falando) proximaFala();
@@ -677,6 +732,7 @@
     });
   }
 
+  desenharBotaoAvisos();
   carregarDolar(); carregarClima();
   setInterval(carregarDolar, 5 * 60 * 1000);
   setInterval(carregarClima, 15 * 60 * 1000);

@@ -23,6 +23,7 @@ qual falhou e qual ainda está rodando.
 - **Mascote com vida própria** — pisca, olha para os lados, respira, em intervalos irregulares.
 - **PWA instalável** — vira app no Android e no desktop, abre em tela cheia.
 - **Não deixa a tela apagar** — Screen Wake Lock, renovado ao voltar para a aba.
+- **Avisa por notificação** — quando a tarefa acaba e a aba não está à vista.
 - **Protegido por token** — o servidor guarda só o SHA-256; ninguém entra sem credencial.
 
 | Celular | Desktop |
@@ -150,6 +151,22 @@ Depois de aberto no Chrome (Android):
 O service worker guarda só o shell e os ícones. `/api`, `/hook` e `/ws` **nunca** entram no cache.
 
 ---
+
+
+## Notificações
+
+O painel também avisa por notificação do sistema, além da voz.
+
+- Botão **🔔 Avisar** no cabeçalho pede a permissão (o navegador exige um gesto seu).
+- O aviso sai **só quando a aba não está à vista** — na tela, o robô já fala; duas coisas
+  ao mesmo tempo só atrapalham.
+- Usa `tag: "wonbot-tarefa"`: o aviso novo **substitui** o anterior em vez de empilhar
+  dez notificações numa sessão longa.
+- Clicar no aviso traz a janela do painel para a frente (`notificationclick` no service worker).
+
+**Limite honesto:** é notificação *local*. Funciona com o app aberto, minimizado ou em
+outra aba. Com o app **fechado**, só com *Web Push* de verdade — o que exige chaves VAPID
+no servidor e um backend de assinaturas. Dá para fazer, mas é outro projeto.
 
 ## Personalizando
 

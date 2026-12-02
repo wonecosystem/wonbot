@@ -56,3 +56,16 @@ self.addEventListener("fetch", (evento) => {
     );
   }
 });
+
+/* Clique no aviso: traz a janela do painel para a frente (ou abre uma). */
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((abas) => {
+      for (const aba of abas) {
+        if (new URL(aba.url).pathname === "/" && "focus" in aba) return aba.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow("/");
+    })
+  );
+});
