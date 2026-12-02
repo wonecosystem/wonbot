@@ -619,6 +619,13 @@
     btnInstalar.style.display = "";
   });
 
+  // já instalado: não oferecer instalar de novo
+  if (matchMedia("(display-mode: standalone)").matches ||
+      matchMedia("(display-mode: window-controls-overlay)").matches ||
+      window.navigator.standalone === true) {
+    btnInstalar.style.display = "none";
+  }
+
   btnInstalar.addEventListener("click", async () => {
     if (!eventoInstalar) return;
     eventoInstalar.prompt();
@@ -634,6 +641,32 @@
 
   window.addEventListener("appinstalled", () => {
     btnInstalar.style.display = "none";
+  });
+
+  /* ---------------- Tela sempre ligada (Wake Lock) ---------------- */
+  let travaTela = null;
+
+  async function manterTelaLigada() {
+    if (!("wakeLock" in navigator)) return;
+    if (travaTela && !travaTela.released) return;
+    try {
+      travaTela = await navigator.wakeLock.request("screen");
+      travaTela.addEventListener("release", () => { travaTela = null; });
+    } catch (e) {
+      /* sem gesto do usuário ou política do navegador: tenta de novo depois */
+    }
+  }
+
+  // o navegador exige um gesto: aproveitamos o primeiro clique/toque na página
+  const acordarTela = () => {
+    manterTelaLigada();
+    document.removeEventListener("pointerdown", acordarTela);
+  };
+  document.addEventListener("pointerdown", acordarTela, { once: false });
+
+  // ao voltar de outra aba/app, o lock costuma ter sido liberado
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") manterTelaLigada();
   });
 
   /* ---------------- PWA: service worker ---------------- */

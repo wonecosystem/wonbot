@@ -21,7 +21,8 @@ qual falhou e qual ainda está rodando.
 - **Separa automação de trabalho** — crons entram numa seção própria, sem interromper com voz.
 - **Tela ociosa útil** — relógio, cotação do dólar e clima, com cache.
 - **Mascote com vida própria** — pisca, olha para os lados, respira, em intervalos irregulares.
-- **PWA instalável** — vira app no Android, abre em tela cheia.
+- **PWA instalável** — vira app no Android e no desktop, abre em tela cheia.
+- **Não deixa a tela apagar** — Screen Wake Lock, renovado ao voltar para a aba.
 - **Protegido por token** — o servidor guarda só o SHA-256; ninguém entra sem credencial.
 
 | Celular | Desktop |

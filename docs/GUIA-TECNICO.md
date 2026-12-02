@@ -297,6 +297,20 @@ O cookie de 30 dias mantém a sessão; se expirar, ele volta para a tela de toke
 Verificado com o próprio Chrome (`Page.getAppManifest` e `Page.getInstallabilityErrors`):
 manifest sem erros e **nenhum impedimento de instalação**.
 
+
+## Tela sempre ligada (Wake Lock)
+
+O painel pede `navigator.wakeLock.request("screen")` no primeiro toque na página e
+renova o pedido em `visibilitychange` (o lock é liberado quando a aba perde o foco).
+A API exige gesto do usuário — por isso o pedido mora no `pointerdown`.
+
+Testado: `'wakeLock' in navigator` verdadeiro e a requisição devolve um lock ativo.
+Sem suporte (Firefox antigo, Safari), o código desiste em silêncio: a tela apaga como
+sempre, nada quebra.
+
+Quando o app roda instalado (`display-mode: standalone`), o botão "Instalar app" é
+escondido — não faz sentido oferecer o que já está feito.
+
 ## O que é provado e o que não é
 
 Provado: os eventos do Hermes chegam (testado com um turno real), o estado muda de
